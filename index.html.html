@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Prison Game - Ameer & Mustafa</title>
+    <style>
+        /* تصميم يشبه الـ Terminal مع طابع السجن */
+        body {
+            background-color: #0a0a0a;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #game-container {
+            border: 2px solid #333;
+            padding: 20px;
+            background: #111;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border-radius: 10px;
+        }
+
+        .skull-icon {
+            width: 100px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            border: 2px solid #00ff00;
+        }
+
+        h1 { color: #ff0000; font-size: 1.5rem; text-transform: uppercase; }
+        .devs { color: #00ffff; font-size: 0.8rem; margin-bottom: 20px; }
+        
+        input {
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 10px;
+            width: 60%;
+            text-align: center;
+            font-size: 1.2rem;
+            outline: none;
+        }
+
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        button:hover { background: #00cc00; }
+
+        #message { margin-top: 20px; min-height: 50px; font-weight: bold; }
+        .hint-high { color: #ff4444; }
+        .hint-low { color: #ffaa00; }
+        .win { color: #00ff00; font-size: 1.3rem; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <img src="https://i.imgur.com/8K5yY7m.png" alt="Skull" class="skull-icon">
+    <h1>The Prison Game</h1>
+    <div class="devs">Developed by: Ameer & Mustafa</div>
+
+    <div id="setup">
+        <p>Select Difficulty:</p>
+        <button onclick="startGame(10, 5)">Easy (1-10)</button>
+        <button onclick="startGame(25, 8)">Medium (1-25)</button>
+        <button onclick="startGame(50, 11)">Hard (1-50)</button>
+    </div>
+
+    <div id="gameplay" style="display:none;">
+        <p id="target-info"></p>
+        <p id="attempts-left"></p>
+        <input type="number" id="userGuess" placeholder="Enter Key">
+        <br>
+        <button onclick="checkGuess()">Unlock</button>
+        <div id="message"></div>
+    </div>
+</div>
+
+<script>
+    let secretNumber, maxAttempts, attemptsUsed, maxRange;
+
+    function startGame(range, attempts) {
+        maxRange = range;
+        maxAttempts = attempts;
+        secretNumber = Math.floor(Math.random() * range) + 1;
+        attemptsUsed = 0;
+
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('gameplay').style.display = 'block';
+        document.getElementById('target-info').innerText = `Find the key between 1 and ${range}`;
+        updateAttempts();
+        document.getElementById('message').innerText = "";
+    }
+
+    function updateAttempts() {
+        document.getElementById('attempts-left').innerText = `Attempts: ${attemptsUsed}/${maxAttempts}`;
+    }
+
+    function checkGuess() {
+        let guess = parseInt(document.getElementById('userGuess').value);
+        let msg = document.getElementById('message');
+
+        if (isNaN(guess)) return;
+
+        attemptsUsed++;
+        updateAttempts();
+
+        if (guess === secretNumber) {
+            msg.innerHTML = `<span class="win">SUCCESS!<br>You escaped the cell!</span><br><button onclick="location.reload()">Play Again</button>`;
+            document.getElementById('userGuess').style.display = 'none';
+        } else if (attemptsUsed >= maxAttempts) {
+            msg.innerHTML = `<span style="color:red">BUSTED!<br>The key was ${secretNumber}.<br>Restarting...</span>`;
+            setTimeout(() => location.reload(), 3000);
+        } else {
+            if (guess > secretNumber) {
+                msg.innerHTML = `<span class="hint-high">Too High! The warden is watching...</span>`;
+            } else {
+                msg.innerHTML = `<span class="hint-low">Too Low! Try another lock...</span>`;
+            }
+        }
+        document.getElementById('userGuess').value = "";
+    }
+</script>
+
+</body>
+</html>
